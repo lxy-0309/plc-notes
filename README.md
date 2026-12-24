@@ -35,7 +35,7 @@
 - 空文章状态下，首页和归档页会显示整理提示，分页按钮与空的分类/标签小组件不会显示；没有文章页时评论区不会出现，但配置仍保留，发布文章后自动生效。
 - 源码已推送到公开仓库 <https://github.com/lxy-0309/plc-notes>，默认分支 `main`；Git 作者邮箱使用 GitHub 的 noreply 邮箱，不公开私人 QQ 邮箱。
 - Netlify 已连接仓库并完成首次部署：<https://plc-notes.netlify.app/>。Production 与 Deploy Preview 的访问权限都是 Public；以后向 `main` 推送新提交，Netlify 会自动构建发布。
-- 本地已实测空站：`pnpm check` 无错误；`pnpm build` 成功，只生成首页、归档和关于页；`/rss.xml` 可访问但暂时没有条目，sitemap 只列这 3 个页面，访问已删除的旧文章地址返回 404。
+- 本地已实测空站：`pnpm check` 无错误；`pnpm build` 成功，只生成首页、归档和关于页；`/rss.xml` 可访问但暂时没有条目，sitemap 只列这 3 个页面，访问已删除的旧文章地址返回 404。`pnpm build` 会先清理旧的 Astro 缓存和 `dist/`，避免删除文章后旧页面从缓存残留。
 - Giscus 已启用：仓库已开启 Discussions，并只对 `plc-notes` 安装了 giscus GitHub App；评论分类为 `Announcements`。访客发表评论需要登录 GitHub 并且网络能访问 GitHub，读取评论还取决于其网络环境。
 
 ## 目录速查
@@ -125,6 +125,7 @@ pnpm preview
 
 - `pnpm check`：检查 TypeScript 类型和 Astro 文件。最后应看到 0 errors；模板自带一个未使用变量提示，不影响运行。若出现错误，不要直接推送，先根据文件名和行号修正。
 - `pnpm build`：检查文章格式并生成 `dist/`。当前没有公开文章，构建时 Astro 会提示 posts 集合为空，Pagefind 会打印“Indexed 1 page”（只索引关于页），这些提示不影响成功退出；以后 Pagefind 的收录页数会随公开文章数增加，草稿不计入正式文章数。
+- 构建命令会先自动删除 `.astro`、`dist`、`node_modules/.astro` 和 `node_modules/.vite` 这些可重新生成的文件。以后删文章、改文件名或清理缓存，直接重新执行 `pnpm build` 即可，不需要手动删除；不要把这些自动生成目录提交到 Git。
 - `pnpm preview`：在本地预览制作好的成品，通常是 <http://localhost:4321>。这里测试全站搜索、目录和文章。按 `Ctrl + C` 停止。
 - 如果新文章没有出现在首页，检查：`draft` 是否已经由 `true` 改为 `false`；`published` 是否是有效日期；文件是否真的保存在 `src/content/posts/` 下；`category` 拼写是否正确。
 
