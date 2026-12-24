@@ -1,0 +1,92 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { giscusConfig } from "../config";
+
+const giscusReady =
+	giscusConfig.enable &&
+	giscusConfig.repo.length > 0 &&
+	giscusConfig.repoId.length > 0 &&
+	giscusConfig.categoryId.length > 0;
+---
+
+{giscusReady && (
+	<section id="comments" class="card-base onload-animation px-6 md:px-9 py-6 mb-4" aria-labelledby="comments-title">
+		<h2 id="comments-title" class="text-lg font-bold mb-4 text-black/90 dark:text-white/90">
+			{i18n(I18nKey.comments)}
+		</h2>
+		<giscus-comments
+			data-repo={giscusConfig.repo}
+			data-repo-id={giscusConfig.repoId}
+			data-category={giscusConfig.category}
+			data-category-id={giscusConfig.categoryId}
+			data-mapping={giscusConfig.mapping}
+			data-strict={giscusConfig.strict}
+			data-reactions-enabled={giscusConfig.reactionsEnabled}
+			data-input-position={giscusConfig.inputPosition}
+			data-lang={giscusConfig.lang}
+		>
+			<div class="giscus"></div>
+		</giscus-comments>
+	</section>
+)}
+
+<script>
+	type GiscusElement = HTMLElement & { cleanupGiscus?: () => void };
+
+	class GiscusComments extends HTMLElement implements GiscusElement {
+		cleanupGiscus?: () => void;
+
+		connectedCallback() {
+			const container = this.querySelector<HTMLElement>(".giscus");
+			if (!container || container.childElementCount > 0) return;
+
+			const dark = () => document.documentElement.classList.contains("dark");
+			const theme = () => (dark() ? "dark" : "light");
+			const script = document.createElement("script");
+			script.src = "https://giscus.app/client.js";
+			script.async = true;
+			script.crossOrigin = "anonymous";
+
+			const settings: Record<string, string> = {
+				repo: this.dataset.repo ?? "",
+				repoId: this.dataset.repoId ?? "",
+				category: this.dataset.category ?? "",
+				categoryId: this.dataset.categoryId ?? "",
+				mapping: this.dataset.mapping ?? "pathname",
+				strict: this.dataset.strict ?? "0",
+				reactionsEnabled: this.dataset.reactionsEnabled ?? "1",
+				emitMetadata: "0",
+				inputPosition: this.dataset.inputPosition ?? "top",
+				theme: theme(),
+				lang: this.dataset.lang ?? "zh-CN",
+				loading: "lazy",
+			};
+			for (const [key, value] of Object.entries(settings)) {
+				script.dataset[key] = value;
+			}
+			container.appendChild(script);
+
+			// 让评论区跟随本站手动切换的浅色/深色主题，而不是只跟随操作系统。
+			const syncTheme = () => {
+				const frame = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+				frame?.contentWindow?.postMessage(
+					{ giscus: { setConfig: { theme: theme() } } },
+					"https://giscus.app",
+				);
+			};
+			const observer = new MutationObserver(syncTheme);
+			observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+			container.addEventListener("load", syncTheme, true);
+			this.cleanupGiscus = () => observer.disconnect();
+		}
+
+		disconnectedCallback() {
+			this.cleanupGiscus?.();
+		}
+	}
+
+	if (!customElements.get("giscus-comments")) {
+		customElements.define("giscus-comments", GiscusComments);
+	}
+</script>

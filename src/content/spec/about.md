@@ -1,9 +1,24 @@
-# About
-This is the demo site for [Fuwari](https://github.com/saicaca/fuwari).
+# 关于本站
 
-::github{repo="saicaca/fuwari"}
+欢迎来到 **PLC 学习资料汇总**。这是一名电气工程专业学生的个人学习资料站，用来记录 PLC 编程、工业自动化与工程实践中的学习笔记。
 
-> ### Sources of images used in this site
-> - [Unsplash](https://unsplash.com/)
-> - [星と少女](https://www.pixiv.net/artworks/108916539) by [Stella](https://www.pixiv.net/users/93273965)
-> - [Rabbit - v1.4 Showcase](https://civitai.com/posts/586908) by [Rabbit_YourMajesty](https://civitai.com/user/Rabbit_YourMajesty)
+本站会持续更新，计划围绕以下方向整理文章：
+
+- **入门基础**：电气基础、PLC 工作原理和扫描周期。
+- **西门子系**：S7-1200/1500、博图（TIA Portal）、梯形图和 SCL。
+- **三菱系**：FX3U 系列 PLC 的编程与实战。
+- **模拟量与 PID**：传感器信号、模拟量换算、PID 控制和参数整定。
+- **通信与上云**：RS485、Modbus、PROFINET、OPC UA 和 MQTT。
+- **HMI 触摸屏**：人机界面组态、画面设计和报警。
+- **实战项目**：把知识点串起来的完整工程案例。
+- **资源与学习路线**：学习资料、工具和成长路线。
+
+## 说明
+
+本站内容用于学习交流。文章中的示例程序、接线方式和设备参数需要结合具体设备的手册，并在确保安全的前提下验证；请勿在未确认安全条件时直接用于实际工程。
+
+## 关于页面与图片
+
+本站使用 [Astro](https://astro.build/) 和 [Fuwari](https://github.com/saicaca/fuwari) 模板搭建，文章使用 Markdown 编写。站点名称、横幅、头像和图标均为本站制作的原创示意图，不包含模板的演示文章或演示图片。
+
+本站是个人学习笔记，不代表任何 PLC 厂商的官方立场。Fuwari 模板本身采用 MIT 许可证，具体条款以其代码仓库为准。

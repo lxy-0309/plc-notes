@@ -1,5 +1,6 @@
 import type {
 	ExpressiveCodeConfig,
+	GiscusConfig,
 	LicenseConfig,
 	NavBarConfig,
 	ProfileConfig,
@@ -8,16 +9,16 @@ import type {
 import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
-	title: "Fuwari",
-	subtitle: "Demo Site",
-	lang: "en", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
+	title: "PLC 学习资料汇总",
+	subtitle: "记录 PLC 学习与工程实践",
+	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 250, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
+		hue: 200, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
 		fixed: false, // Hide the theme color picker for visitors
 	},
 	banner: {
-		enable: false,
-		src: "assets/images/demo-banner.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+		enable: true,
+		src: "assets/images/plc-banner.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 		position: "center", // Equivalent to object-position, only supports 'top', 'center', 'bottom'. 'center' by default
 		credit: {
 			enable: false, // Display the credit text of the banner image
@@ -31,11 +32,10 @@ export const siteConfig: SiteConfig = {
 	},
 	favicon: [
 		// Leave this array empty to use the default favicon
-		// {
-		//   src: '/favicon/icon.png',    // Path of the favicon, relative to the /public directory
-		//   theme: 'light',              // (Optional) Either 'light' or 'dark', set only if you have different favicons for light and dark mode
-		//   sizes: '32x32',              // (Optional) Size of the favicon, set only if you have favicons of different sizes
-		// }
+		{ src: "/favicon/plc-32.png", sizes: "32x32" },
+		{ src: "/favicon/plc-128.png", sizes: "128x128" },
+		{ src: "/favicon/plc-180.png", sizes: "180x180" },
+		{ src: "/favicon/plc-192.png", sizes: "192x192" },
 	],
 };
 
@@ -44,36 +44,15 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		LinkPreset.About,
-		{
-			name: "GitHub",
-			url: "https://github.com/saicaca/fuwari", // Internal links should not include the base path, as it is automatically added
-			external: true, // Show an external link icon and will open in a new tab
-		},
 	],
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/demo-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	name: "Lorem Ipsum",
-	bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+	avatar: "assets/images/plc-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+	name: "PLC 学习者",
+	bio: "分享 PLC 编程、工业通信与自动化实战的学习笔记。",
 	links: [
-		{
-			name: "Twitter",
-			icon: "fa6-brands:twitter", // Visit https://icones.js.org/ for icon codes
-			// You will need to install the corresponding icon set if it's not already included
-			// `pnpm add @iconify-json/<icon-set-name>`
-			url: "https://twitter.com",
-		},
-		{
-			name: "Steam",
-			icon: "fa6-brands:steam",
-			url: "https://store.steampowered.com",
-		},
-		{
-			name: "GitHub",
-			icon: "fa6-brands:github",
-			url: "https://github.com/saicaca/fuwari",
-		},
+		// 第 6 步会在这里加入你的 GitHub 等社交链接。
 	],
 };
 
@@ -87,4 +66,23 @@ export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	// Note: Some styles (such as background color) are being overridden, see the astro.config.mjs file.
 	// Please select a dark theme, as this blog theme currently only supports dark background color
 	theme: "github-dark",
+};
+
+// Giscus 评论配置。
+// 1. 先把本站源码推送到公开的 GitHub 仓库；
+// 2. 在该仓库安装 https://github.com/apps/giscus 并启用 Discussions；
+// 3. 打开 https://giscus.app/zh-CN ，填入仓库名，选择用 Discussion 标题映射文章路径；
+// 4. 把页面生成的 repo、repoId、category、categoryId 填到下面，并把 enable 改为 true。
+// 未填完时不会加载任何第三方评论脚本，文章页面也不会出现空白评论框。
+export const giscusConfig: GiscusConfig = {
+	enable: false,
+	repo: "",
+	repoId: "",
+	category: "Announcements",
+	categoryId: "",
+	mapping: "pathname",
+	strict: "0",
+	reactionsEnabled: "1",
+	inputPosition: "top",
+	lang: "zh-CN",
 };

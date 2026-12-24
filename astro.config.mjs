@@ -24,9 +24,20 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
+// 站点公开地址：影响 RSS、sitemap、canonical 等需要“完整网址”的地方。
+// 部署到 Vercel / Netlify 时优先读取平台自动注入的正式域名；
+// 绑定自己的域名后，可在平台环境变量里设置 SITE_URL=https://你的域名。
+const rawSiteUrl =
+	process.env.SITE_URL ||
+	(process.env.VERCEL_PROJECT_PRODUCTION_URL
+		? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+		: process.env.URL) ||
+	"http://localhost:4321";
+const siteUrl = `${rawSiteUrl.replace(/\/+$/, "")}/`;
+
 // https://astro.build/config
 export default defineConfig({
-	site: "https://fuwari.vercel.app/",
+	site: siteUrl,
 	base: "/",
 	trailingSlash: "always",
 	integrations: [
