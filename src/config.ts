@@ -52,7 +52,7 @@ export const profileConfig: ProfileConfig = {
 	name: "PLC 学习者",
 	bio: "分享 PLC 编程、工业通信与自动化实战的学习笔记。",
 	links: [
-		// 第 6 步会在这里加入你的 GitHub 等社交链接。
+		{ name: "GitHub", url: "https://github.com/lxy-0309", icon: "fa6-brands:github" },
 	],
 };
 
@@ -68,18 +68,15 @@ export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	theme: "github-dark",
 };
 
-// Giscus 评论配置。
-// 1. 先把本站源码推送到公开的 GitHub 仓库；
-// 2. 在该仓库安装 https://github.com/apps/giscus 并启用 Discussions；
-// 3. 打开 https://giscus.app/zh-CN ，填入仓库名，选择用 Discussion 标题映射文章路径；
-// 4. 把页面生成的 repo、repoId、category、categoryId 填到下面，并把 enable 改为 true。
-// 未填完时不会加载任何第三方评论脚本，文章页面也不会出现空白评论框。
+// Giscus 评论配置：评论保存在公开仓库的 GitHub Discussions 中。
+// 更换仓库时，重新到 https://giscus.app/zh-CN 获取 repoId、categoryId。
+// repo 和 category 名称必须与 GitHub 上的实际名称一致。
 export const giscusConfig: GiscusConfig = {
-	enable: false,
-	repo: "",
-	repoId: "",
+	enable: true,
+	repo: "lxy-0309/plc-notes",
+	repoId: "R_kgDOWgMVCw",
 	category: "Announcements",
-	categoryId: "",
+	categoryId: "DIC_kwDOWgMVC84DOQ-N",
 	mapping: "pathname",
 	strict: "0",
 	reactionsEnabled: "1",

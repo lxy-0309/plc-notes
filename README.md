@@ -1,6 +1,6 @@
 # PLC 学习资料汇总
 
-这是一个用 [Fuwari](https://github.com/saicaca/fuwari) 模板搭建的个人学习资料站。内容以 Markdown 编写，由 Astro 生成纯静态网页，计划通过 GitHub 托管源码、Vercel 或 Netlify 自动发布。
+这是一个用 [Fuwari](https://github.com/saicaca/fuwari) 模板搭建的个人学习资料站。内容以 Markdown 编写，由 Astro 生成纯静态网页，源码托管在 [GitHub](https://github.com/lxy-0309/plc-notes)，通过 Netlify 自动构建并发布到 <https://plc-notes.netlify.app/>。
 
 > 这份 README 是本站自己的使用说明。上游模板更详细的开发文档仍在 `docs/` 目录；日常写文章、改配置和发布，看这一份就够了。
 
@@ -26,14 +26,16 @@
 | Pagefind | 给成品书自动编“索引页”的图书馆员 | `pnpm build` 时扫描文章，生成不依赖外部服务的站内搜索索引 |
 | 目录（TOC） | 一份带跳转链接的小目录 | 根据文章里的 `##`、`###` 小标题自动生成，点击可跳到相应位置 |
 | RSS | 让阅读器自动收到新文章通知的“订阅单” | 站点生成 `/rss.xml`；生成地址也会写入文章底部许可卡片 |
-| Giscus | 借 GitHub Discussions 当留言板的前台 | 访客用 GitHub 账号登录后评论；本项目尚未填入真实仓库，所以默认关闭 |
+| Giscus | 借 GitHub Discussions 当留言板的前台 | 访客用 GitHub 账号登录后评论；评论保存在本项目的 GitHub Discussions 中 |
 
 ## 当前状态
 
 - 本地开发、中文界面、示例文章替换、分类文章骨架、品牌图标和横幅、响应式布局均已完成。
 - 已实测：`pnpm check` 无错误；`pnpm build` 成功；手机宽度没有整页横向滚动；Pagefind 能搜索到构建后的文章；文章目录可滚动定位并点击跳转；RSS 正常生成。
-- 评论功能的页面代码、配置项和中文说明已经准备好，但 Giscus 必须先有一个公开的 GitHub 仓库，才能取得 `repoId`、`categoryId` 等凭证；目前 `giscusConfig.enable` 为 `false`，网页不会加载评论脚本。
-- 本机 Git 仓库已初始化，但还没有连接到你的 GitHub，也还没有推送到公网；所以 Vercel、Netlify 的线上部署和公网访问尚未完成。
+- 源码已推送到公开仓库 <https://github.com/lxy-0309/plc-notes>，默认分支 `main`；Git 作者邮箱使用 GitHub 的 noreply 邮箱，不公开私人 QQ 邮箱。
+- Netlify 已连接仓库并完成首次部署：<https://plc-notes.netlify.app/>。Production 与 Deploy Preview 的访问权限都是 Public；以后向 `main` 推送新提交，Netlify 会自动构建发布。
+- Giscus 已启用：仓库已开启 Discussions，并只对 `plc-notes` 安装了 giscus GitHub App；评论分类为 `Announcements`。访客发表评论需要登录 GitHub 并且网络能访问 GitHub，读取评论还取决于其网络环境。
+- 已实测公网首页、文章页、归档、关于、RSS、sitemap 和 Pagefind 资源返回 HTTP 200；访问评论或登录 GitHub 仍可能需要可用的网络环境。
 
 ## 目录速查
 
@@ -301,7 +303,7 @@ links: [
 ],
 ```
 
-`icon` 是图标库里的名字，模板已带 Font Awesome 图标；去掉图标字段也可以只显示文字。当前为了不显示模板作者的假链接，暂时没有放外部按钮。
+`icon` 是图标库里的名字，模板已带 Font Awesome 图标；去掉图标字段也可以只显示文字。当前只保留一个指向本站作者 GitHub 主页的真实链接，模板自带的示例社交链接已经移除。
 
 ### `profileConfig`
 
@@ -310,7 +312,7 @@ links: [
 | `avatar` | `"assets/images/plc-avatar.png"` | 个人头像路径，规则同横幅：不带 `/` 相对于 `src/`；`/...` 相对于 `public/`。当前头像是自制 PLC 字母图案，可换自己的照片 |
 | `name` | `"PLC 学习者"` | 头像下显示的名字；可改成你的昵称或真名 |
 | `bio` | `"分享 PLC 编程、工业通信与自动化实战的学习笔记。"` | 一句自我介绍，手机上会换行 |
-| `links` | `[]` | 头像下方的社交图标。当前为空所以不显示。添加时用 `{ name, url, icon }`，例如 GitHub 用 `"fa6-brands:github"`；必须改成真实链接 |
+| `links` | GitHub → `https://github.com/lxy-0309` | 头像下方的社交图标。当前显示作者 GitHub 主页；添加时用 `{ name, url, icon }`，必须改成真实链接 |
 
 `name` 也会作为文章页显示的作者名和版权署名。若想显示真名，改这里即可；不需要重新写所有文章。
 
@@ -324,29 +326,29 @@ links: [
 
 ### `giscusConfig`：评论
 
-当前代码是“安全地未启用”：
+当前已接入本站公开仓库：
 
-| 字段 | 当前的占位值 | 含义 |
+| 字段 | 当前值 | 含义 |
 | --- | --- | --- |
-| `enable` | `false` | 真正的总开关。没有填好真实 ID 前保持 false，页面不会请求 giscus.app |
-| `repo` | `""` | 公开的 GitHub 仓库，格式 `用户名/仓库名`，例如以后你自己的 `plc-notes` |
-| `repoId` | `""` | GitHub 给该仓库的编号；由 <https://giscus.app/zh-CN> 填仓库后自动生成，不是你自己编的 |
+| `enable` | `true` | 真正的总开关。填好真实 ID 后才设为 true，文章页会加载 giscus.app 的评论脚本 |
+| `repo` | `"lxy-0309/plc-notes"` | 公开的 GitHub 仓库，格式 `用户名/仓库名` |
+| `repoId` | `"R_kgDOWgMVCw"` | GitHub 给该仓库的编号；由 <https://giscus.app/zh-CN> 填仓库后自动生成，不是你自己编的 |
 | `category` | `"Announcements"` | 评论区使用的 Discussions 分类名称。你的仓库必须真的有这个分类 |
-| `categoryId` | `""` | 上述分类的编号，同样从 giscus.app 页面读取 |
+| `categoryId` | `"DIC_kwDOWgMVC84DOQ-N"` | 上述分类的编号，同样从 giscus.app 页面读取 |
 | `mapping` | `"pathname"` | 按文章网址路径找评论区。本站文章网址形如 `/posts/plc-basics/`；以后不要随便改老文章的文件名，否则旧评论会对应不上 |
 | `strict` | `"0"` | giscus 的严格标题匹配开关，默认不严格；这里是字符串 `0` 或 `1`，不要写成数字或 true/false 猜值 |
 | `reactionsEnabled` | `"1"` | 是否启用表情回应，字符串 `1` |
 | `inputPosition` | `"top"` | 评论输入框在讨论区上方还是下方 |
 | `lang` | `"zh-CN"` | 评论区界面语言为简体中文 |
 
-**正式启用步骤（等你的 GitHub 仓库建好后在下一次继续完成）：**
+**接入记录（已完成，以后更换仓库或迁移评论区时可照做）：**
 
-1. 把网站源码仓库设为公开仓库，并确认你自己的 GitHub 账户已登录。
-2. 在仓库页面进入 Settings → Features，勾选 Discussions；在 Discussions 标签页新建分类 `Announcements`（通常默认已有，若无则新建并沿用该名称）。
-3. 打开 <https://github.com/apps/giscus>，安装到你的账户并选择该仓库。
-4. 打开 <https://giscus.app/zh-CN>，在“仓库”输入 `你的用户名/仓库名`，选择页面映射方式 `pathname`，分类选 `Announcements`。页面会显示数据库里真实的 `data-repo-id`、`data-category-id` 等值。
-5. 在 `plc-notes/src/config.ts` 的 `giscusConfig` 中填写 `repo`、`repoId`、`categoryId`，确认 `category` 是实际分类名，把 `enable: false` 改成 `enable: true`，保存。
-6. 执行 `pnpm check`、`pnpm build`、`pnpm preview`，打开一篇文章滚到底部。如果能看到中文登录提示，说明成功。评论真的发出来需要浏览器能访问 GitHub；网络不通的地区或校园网可能加载失败，这不是站点构建错误。
+1. 仓库 `lxy-0309/plc-notes` 是 Public，所有者已登录 GitHub。
+2. 仓库 Settings → Features 已勾选 Discussions；默认分类包含 `Announcements`、`General`、`Ideas`、`Polls`、`Q&A`、`Show and tell`。本项目使用 `Announcements`（公告型分类，通常只允许维护者和 giscus 创建讨论）。
+3. 在 <https://github.com/apps/giscus> 安装 giscus GitHub App，选择 Only select repositories → `lxy-0309/plc-notes`，授予 “Read and write access to discussions” 和 “Read access to metadata”。
+4. 打开 <https://giscus.app/zh-CN>，在“仓库”输入 `lxy-0309/plc-notes`，选择页面映射方式 `pathname`、分类 `Announcements`。页面显示“成功！该仓库满足所有条件”后，生成 `data-repo-id="R_kgDOWgMVCw"`、`data-category-id="DIC_kwDOWgMVC84DOQ-N"`。
+5. 在 `plc-notes/src/config.ts` 的 `giscusConfig` 填入 `repo`、`repoId`、`categoryId`，确认 `category` 是实际分类名，设 `enable: true`，保存后运行 `pnpm check`、`pnpm build`。
+6. 评论与 `pathname` 映射：同一路径对应同一个 Discussion；第一次有人真正发表评论时，giscus 才会自动创建讨论。评论真的发出来需要浏览器能访问 GitHub；网络不通的地区或校园网可能加载失败，这不是站点构建错误，切勿通过公开仓库写入 token 来“修复”。
 
 ### 站点公开网址
 
@@ -375,38 +377,40 @@ pnpm preview
 
 截图验收产物 `preview-home.png`、`preview-search.png`、`preview-article.png` 等是临时检查图，不属于网站内容；如果不需要可以删。不要放进 `public/`，否则会被发布成公开文件。
 
-## 推送到 GitHub 并发布
+## 推送、部署与公网访问
 
-### A. 把你的仓库推上 GitHub（需要你的账户）
+### 当前实际状态（已完成）
 
-1. 登录 GitHub，右上角 New repository；Repository name 可填 `plc-notes`；选择 **Public**；**不要**勾选 Add README、.gitignore、license，避免建立时两边内容冲突；点 Create repository。
-2. 在项目 PowerShell 中关联远程仓库并推送。把 `<你的GitHub用户名>` 换成真实用户名：
+| 项目 | 当前值 |
+| --- | --- |
+| GitHub 仓库 | <https://github.com/lxy-0309/plc-notes>（Public） |
+| 默认分支与本地远端 | `main`、`origin` = `https://github.com/lxy-0309/plc-notes.git` |
+| 本地 Git 作者 | `lxy-0309 <229891158+lxy-0309@users.noreply.github.com>` |
+| 托管平台 | Netlify Free，`lxy-0309’s team` 团队，项目名 `plc-notes` |
+| Netlify 构建 | Framework = Astro；Command = `pnpm build`；Publish directory = `dist`；Node 22（见根目录 `netlify.toml`） |
+| 触发方式 | 每次向 GitHub `main` 推送后自动构建发布；Pull Request 生成预览 |
+| 访问权限 | Production visibility = Public；Deploy Preview visibility = Public |
+| 正式公开网址 | <https://plc-notes.netlify.app/> |
+
+仓库已包含 `netlify.toml` 和 `pnpm-lock.yaml`，Netlify 不需要手填环境变量，也不要手动上传 `dist/`。首次自动部署已成功；后续推送可通过 Netlify 的 Manage → Build and deploy / Activity 查看新构建，或直接刷新公网页面验证。
+
+### 以后如何把修改推上线
 
 ```powershell
 Set-Location -LiteralPath 'D:\Myfile\Engineering Course\Project\网站搭建\plc-notes'
-git remote add origin https://github.com/<你的GitHub用户名>/plc-notes.git
-git remote -v
-git push -u origin main
+git status
+git add --all
+git commit -m "content: 更新我的文章"
+git push
 ```
 
-如果 `git remote add` 报 `remote origin already exists`，用 `git remote -v` 看是不是已经加过，不要重复添加；如果推送要求登录，优先在弹出的 Git Credential Manager 浏览器窗口用 GitHub 登录，不要勾选把密码写进命令或仓库文件。若出现 `Repository not found`，先检查用户名、仓库名、大小写和登录账户是否一致。
+`git push` 成功后，Netlify 会自动检测 `main` 的新提交并重建。到 Netlify 项目页确认最新构建为 Published/Online；然后打开 <https://plc-notes.netlify.app/>，检查新文章、旧文章和 `/rss.xml`。若推送要求登录，按 Git Credential Manager 的浏览器提示登录 GitHub；不要把密码或 token 写进命令。
 
-> 推送前要处理作者邮箱：本机此前的 Git 存档使用了私人 QQ 邮箱。请在 GitHub 的 Settings → Emails 里找到 `ID+用户名@users.noreply.github.com` 形式的 GitHub 专属无回复邮箱，然后把本地 `git config user.email` 设为该邮箱并重写尚未公开的提交作者邮箱。没有推到 GitHub 之前改作者信息不会影响别人的克隆。不要让真实私人邮箱跟着公开仓库的历史一起上传。
+首次在 Windows 上配置时，旧版 Git Credential Manager 的浏览器回调曾报 `Missing 'state' in response`，已改用 GitHub 设备认证完成登录。若以后换电脑再次遇到，优先更新 Git for Windows；仍不行时选择设备认证，按窗口提示在 GitHub 页面批准即可。
 
-### B. 选择 Vercel（推荐按这个思路做，步骤最少）
+### 可选：以后改用 Vercel
 
-1. 用浏览器登录 <https://vercel.com>，选 Continue with GitHub 授权。
-2. 在 Dashboard 点 Add New → Project，在 Import Git Repository 里找到并 Import 刚推送的 `plc-notes`。
-3. Framework Preset 通常自动识别为 Astro；Root Directory 保持仓库根目录；Build Command 保持 `pnpm build`；Output Directory 是 `dist`；Install Command 由 Vercel 自动识别 pnpm。不要把它改成 `npm run build`，因为 `preinstall` 的 only-allow 只希望 pnpm。
-4. 第一次部署前不需要手填环境变量。我们的 `astro.config.mjs` 会自动读取 Vercel 的正式域名；待部署出结果后，Vercel 会显示形如 `https://plc-notes-xxxx.vercel.app` 的 Production 链接。若项目设置里已经有旧的 `SITE_URL` 占了模板地址，请改成你的 Vercel 正式地址或自己的域名。
-5. 点 Deploy，等日志出现 `astro build` 成功，再看到 Pagefind `Indexed ... pages`，最后显示部署成功。构建脚本已经包含页面生成和 Pagefind 索引两个步骤，无需额外配置。
-6. 用无痕窗口或手机分别打开正式地址，检查首页、一篇正文、手机宽度、搜索、RSS `/rss.xml`。把正式地址发给朋友测试才算是“公网可访问”。Vercel 预览地址可能带项目的校验或部署保护，以 Production 域名为准。
-
-### C. Netlify 备选
-
-本项目根目录已经放了 `netlify.toml`，会选择 Node 22、执行 `pnpm build` 并发布 `dist/`。在 <https://app.netlify.com> 用 GitHub 登录，Add new site → Import an existing project → 授权 GitHub 并选择 `plc-notes`；确认构建命令 `pnpm build`、发布目录 `dist`，点 Deploy。成功后得到 `https://随机名字.netlify.app`。Astro 配置会读取 Netlify 的 `URL` 环境变量作为公开网址。
-
-Vercel 和 Netlify 二选一即可，不需要同时绑定两个自动发布。以后换平台时，他们读的都是同一个 GitHub 仓库，文章不用搬。
+账号可用 GitHub 或邮箱登录 <https://vercel.com>，再 Import Git Repository 选择 `plc-notes`。Framework 选 Astro，Build Command `pnpm build`，Output Directory `dist`，Install Command 用 pnpm；Astro 配置会读取 `VERCEL_PROJECT_PRODUCTION_URL`。**注意：**本次注册 Vercel 时遇到强制手机短信验证，在收不到短信的情况下未完成注册，所以当前没有 Vercel 线上地址。不要同时为同一个正式站点保留两个自动发布地址；迁移时只保留一个。
 
 ## 常见问题速查
 
