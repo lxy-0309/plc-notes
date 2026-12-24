@@ -42,6 +42,7 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
+		{ name: "目录", url: "/catalog/" },
 		LinkPreset.Archive,
 		LinkPreset.About,
 	],

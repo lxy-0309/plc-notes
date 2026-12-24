@@ -31,11 +31,11 @@
 ## 当前状态
 
 - 站点框架、中文界面、品牌图标和横幅、响应式布局、Pagefind 搜索和 Giscus 评论区均已完成。
-- 当前处于内容框架调整阶段：`src/content/posts/` 暂时为空，原有文章已全部下线，等“先选目录、再找文章和资源”的内容体系确定后再发布。
-- 空文章状态下，首页和归档页会显示整理提示，分页按钮与空的分类/标签小组件不会显示；没有文章页时评论区不会出现，但配置仍保留，发布文章后自动生效。
+- 当前处于内容框架调整阶段：新增了中文“目录”页和 8 个学习方向；`src/content/posts/` 暂时为空，原有文章已全部下线，等各目录的资料整理完成后再陆续发布文章。
+- 空文章状态下，首页和归档页会显示整理提示，分页按钮与空的分类/标签小组件不会显示；没有文章页时评论区不会出现，但配置仍保留，发布文章后自动生效。目录页本身不显示评论区。
 - 源码已推送到公开仓库 <https://github.com/lxy-0309/plc-notes>，默认分支 `main`；Git 作者邮箱使用 GitHub 的 noreply 邮箱，不公开私人 QQ 邮箱。
 - Netlify 已连接仓库并完成首次部署：<https://plc-notes.netlify.app/>。Production 与 Deploy Preview 的访问权限都是 Public；以后向 `main` 推送新提交，Netlify 会自动构建发布。
-- 本地已实测空站：`pnpm check` 无错误；`pnpm build` 成功，只生成首页、归档和关于页；`/rss.xml` 可访问但暂时没有条目，sitemap 只列这 3 个页面，访问已删除的旧文章地址返回 404。`pnpm build` 会先清理旧的 Astro 缓存和 `dist/`，避免删除文章后旧页面从缓存残留。
+- 本地已实测：`pnpm check` 无错误；`pnpm build` 成功，生成首页、归档、关于和目录共 4 个页面；`/rss.xml` 可访问但暂时没有条目，sitemap 列出这 4 个页面，访问已删除的旧文章地址返回 404。`pnpm build` 会先清理旧的 Astro 缓存和 `dist/`，避免删除文章后旧页面从缓存残留。
 - Giscus 已启用：仓库已开启 Discussions，并只对 `plc-notes` 安装了 giscus GitHub App；评论分类为 `Announcements`。访客发表评论需要登录 GitHub 并且网络能访问 GitHub，读取评论还取决于其网络环境。
 
 ## 目录速查
@@ -45,6 +45,8 @@
 | `src/config.ts` | 站名、头像、导航、主题色、横幅、favicon、Giscus 等站点设置 |
 | `astro.config.mjs` | 构建规则、公开网址、Astro 插件、Markdown 处理 |
 | `src/content/posts/` | 所有文章。当前为空，仅用 `.gitkeep` 占位；重新开始发布时推荐用“一文一文件夹” |
+| `src/content/catalog/` | “目录”页的 8 个学习方向说明；改标题、摘要和正文都在这里，不等于已发布文章 |
+| `src/pages/catalog.astro` | “目录”页布局和交互：桌面端左侧方向列表、右侧正文，窄屏自动上下排列 |
 | `src/content/spec/about.md` | “关于”页面正文 |
 | `src/assets/images/` | 通过配置引用的站点素材（横幅、头像） |
 | `public/favicon/` | 浏览器标签页小图标 |
@@ -124,7 +126,7 @@ pnpm preview
 ```
 
 - `pnpm check`：检查 TypeScript 类型和 Astro 文件。最后应看到 0 errors；模板自带一个未使用变量提示，不影响运行。若出现错误，不要直接推送，先根据文件名和行号修正。
-- `pnpm build`：检查文章格式并生成 `dist/`。当前没有公开文章，构建时 Astro 会提示 posts 集合为空，Pagefind 会打印“Indexed 1 page”（只索引关于页），这些提示不影响成功退出；以后 Pagefind 的收录页数会随公开文章数增加，草稿不计入正式文章数。
+- `pnpm build`：检查内容格式并生成 `dist/`。当前没有公开文章，构建时 Astro 会提示 posts 集合为空，Pagefind 会打印“Indexed 2 pages”（索引关于页和目录页）；这些提示不影响成功退出。以后 Pagefind 的收录页数会随公开文章数增加，草稿不计入正式文章数。
 - 构建命令会先自动删除 `.astro`、`dist`、`node_modules/.astro` 和 `node_modules/.vite` 这些可重新生成的文件。以后删文章、改文件名或清理缓存，直接重新执行 `pnpm build` 即可，不需要手动删除；不要把这些自动生成目录提交到 Git。
 - `pnpm preview`：在本地预览制作好的成品，通常是 <http://localhost:4321>。这里测试全站搜索、目录和文章。按 `Ctrl + C` 停止。
 - 如果新文章没有出现在首页，检查：`draft` 是否已经由 `true` 改为 `false`；`published` 是否是有效日期；文件是否真的保存在 `src/content/posts/` 下；`category` 拼写是否正确。
@@ -289,16 +291,18 @@ END_IF;
 ```ts
 links: [
 	LinkPreset.Home,
+	{ name: "目录", url: "/catalog/" },
 	LinkPreset.Archive,
 	LinkPreset.About,
 ],
 ```
 
-`LinkPreset.Home` 是首页、`Archive` 是归档、`About` 是关于。想加自己的外部链接，可在数组里添加对象；以下示例要替换成你的真实账号，填完保存：
+`LinkPreset.Home` 是首页、`Archive` 是归档、`About` 是关于；`{ name: "目录", url: "/catalog/" }` 是本站自己的目录页，所以不要加 `external: true`。想再加自己的外部链接，可在数组里添加带图标的对象；以下示例要替换成你的真实账号，填完保存：
 
 ```ts
 links: [
 	LinkPreset.Home,
+	{ name: "目录", url: "/catalog/" },
 	LinkPreset.Archive,
 	LinkPreset.About,
 	{ name: "GitHub", url: "https://github.com/你的GitHub用户名", icon: "fa6-brands:github" },
@@ -374,7 +378,8 @@ pnpm preview
 
 - **搜索**：当前没有公开文章，输入任何关键词都没有结果是正常的；以后发布文章并重新构建后，再搜索文章标题或正文里的关键词，应出现标题、摘要片段和可点击结果。搜索框平时是灰的，因为输入框本身是控件，结果面板点开后才明显。回到顶部或按 Esc 可关闭。
 - **RSS**：打开 <http://localhost:4321/rss.xml>。当前空站只有 `<rss>` 和 `<channel>` 基本信息，没有 `<item>`；发布文章后才会出现条目，链接以当前 `site` 为准，而不是模板默认域名。
-- **目录**：当前没有文章页，所以没有文章目录可看；以后在宽屏或放大窗口打开文章，右侧目录可见，点击小标题条目应滚动到对应位置且地址栏增加 `#...`。屏幕较窄时模板会隐藏固定目录或改成适配布局，这不是故障。
+- **目录页**：顶部导航点“目录”进入 `/catalog/`。宽屏时左侧列出 8 个学习方向，当前方向高亮，右侧显示说明文字；点击左侧方向或聚焦后用方向键切换，地址栏会记录 `#basics`、`#siemens` 等定位。窄屏时它会上下排列。当前它只是内容规划，不代表文章已经发布。
+- **文章目录（TOC）**：当前没有文章页，所以没有文章目录可看；以后在宽屏或放大窗口打开文章，右侧目录可见，点击小标题条目应滚动到对应位置且地址栏增加 `#...`。屏幕较窄时模板会隐藏固定目录或改成适配布局，这不是故障。
 - **sitemap**：`/sitemap-index.xml` 和 `/sitemap-0.xml` 是给搜索引擎的地图，也会跟随 `site`。
 
 截图验收产物 `preview-home.png`、`preview-search.png`、`preview-article.png` 等是临时检查图，不属于网站内容；如果不需要可以删。不要放进 `public/`，否则会被发布成公开文件。

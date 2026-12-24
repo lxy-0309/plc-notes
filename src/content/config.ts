@@ -22,7 +22,15 @@ const postsCollection = defineCollection({
 const specCollection = defineCollection({
 	schema: z.object({}),
 });
+const catalogCollection = defineCollection({
+	schema: z.object({
+		title: z.string(),
+		order: z.number(),
+		summary: z.string(),
+	}),
+});
 export const collections = {
 	posts: postsCollection,
 	spec: specCollection,
+	catalog: catalogCollection,
 };

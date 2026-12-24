@@ -1,0 +1,240 @@
+---
+import { getCollection, render } from "astro:content";
+import Markdown from "@components/misc/Markdown.astro";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+
+const entries = (await getCollection("catalog")).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+
+if (entries.length === 0) {
+	throw new Error("Catalog content not found");
+}
+
+const sections = await Promise.all(
+	entries.map(async (entry, index) => {
+		const { Content } = await render(entry);
+		return {
+			id: entry.slug,
+			number: String(index + 1).padStart(2, "0"),
+			total: String(entries.length).padStart(2, "0"),
+			...entry.data,
+			Content,
+		};
+	}),
+);
+---
+
+<MainGridLayout
+	title="目录"
+	description="PLC 学习目录：按入门基础、西门子、三菱、模拟量与 PID、通信与上云、HMI、实战项目和资源路线查看内容规划。"
+	hideSidebar
+>
+	<div
+		class="grid w-full grid-cols-1 gap-4 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start"
+		data-catalog
+	>
+		<aside class="card-base overflow-hidden" aria-label="PLC 学习目录">
+			<div class="border-b border-black/5 px-5 py-5 dark:border-white/10">
+				<div class="flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
+					<span class="h-4 w-1 rounded-full bg-[var(--primary)]"></span>
+					学习导航
+				</div>
+				<h1 class="mt-3 text-2xl font-bold text-90">PLC 学习目录</h1>
+				<p class="mt-2 text-sm leading-6 text-50">
+					先选一个方向，再查看中间的内容规划。
+				</p>
+			</div>
+
+			<nav class="p-3" aria-label="学习方向">
+				<div
+					class="space-y-1"
+					role="tablist"
+					aria-label="PLC 学习方向"
+					aria-orientation="vertical"
+				>
+					{
+						sections.map((section, index) => (
+							<button
+								type="button"
+								id={`catalog-tab-${section.id}`}
+								role="tab"
+								aria-selected={index === 0 ? "true" : "false"}
+								aria-controls={`catalog-panel-${section.id}`}
+								tabindex={index === 0 ? 0 : -1}
+								data-catalog-tab={section.id}
+								class="catalog-tab flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-75"
+							>
+								<span class="catalog-index flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--btn-regular-bg)] text-xs font-bold text-[var(--btn-content)]">
+									{section.number}
+								</span>
+								<span class="min-w-0 flex-1">
+									<span class="block text-sm font-bold">{section.title}</span>
+								</span>
+								<span
+									class="catalog-arrow text-sm text-[var(--primary)]"
+									aria-hidden="true"
+								>
+									→
+								</span>
+							</button>
+						))
+					}
+				</div>
+			</nav>
+
+			<div class="border-t border-black/5 px-5 py-4 text-xs leading-5 text-50 dark:border-white/10">
+				共 {sections.length} 个学习方向。后续发布文章与资源时，会分别归入对应目录。
+			</div>
+		</aside>
+
+		<div class="min-w-0" aria-live="polite">
+			{
+				sections.map((section, index) => (
+					<div
+						id={`catalog-panel-${section.id}`}
+						role="tabpanel"
+						aria-labelledby={`catalog-tab-${section.id}`}
+						tabindex="0"
+						data-catalog-panel={section.id}
+						class="catalog-panel card-base px-6 py-6 outline-none md:px-9 md:py-8"
+						hidden={index !== 0}
+					>
+						<header class="border-b border-black/5 pb-6 dark:border-white/10">
+							<div class="flex items-start justify-between gap-4">
+								<div>
+									<p class="text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
+										学习方向 {section.number} / {section.total}
+									</p>
+									<h2 class="mt-2 text-2xl font-bold text-90 md:text-3xl">
+										{section.title}
+									</h2>
+								</div>
+								<span class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--btn-regular-bg)] text-sm font-bold text-[var(--primary)] sm:flex">
+									{section.number}
+								</span>
+							</div>
+							<p class="mt-4 leading-7 text-75">{section.summary}</p>
+						</header>
+
+						<div class="mt-6">
+							<Markdown class="catalog-content">
+								<section.Content />
+							</Markdown>
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+<style>
+	.catalog-tab {
+		transition:
+			color 160ms ease,
+			background-color 160ms ease;
+	}
+	.catalog-tab:hover:not([aria-selected="true"]) {
+		background: var(--btn-plain-bg-hover);
+		color: var(--primary);
+	}
+	.catalog-tab[aria-selected="true"] {
+		background: var(--btn-regular-bg);
+		color: var(--primary);
+	}
+	.catalog-tab[aria-selected="true"] .catalog-index {
+		background: var(--primary);
+		color: white;
+	}
+	.catalog-tab .catalog-arrow {
+		opacity: 0;
+		transform: translateX(-0.25rem);
+		transition:
+			opacity 160ms ease,
+			transform 160ms ease;
+	}
+	.catalog-tab:hover .catalog-arrow,
+	.catalog-tab[aria-selected="true"] .catalog-arrow {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	.catalog-tab:focus-visible,
+	.catalog-panel:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+	.catalog-panel[hidden] {
+		display: none;
+	}
+</style>
+
+<script>
+	function setupCatalog() {
+		const root = document.querySelector<HTMLElement>("[data-catalog]");
+		if (!root || root.dataset.catalogReady === "true") return;
+
+		const tabs = Array.from(
+			root.querySelectorAll<HTMLButtonElement>("button[data-catalog-tab]"),
+		);
+		const panels = Array.from(
+			root.querySelectorAll<HTMLElement>("[data-catalog-panel]"),
+		);
+		if (tabs.length === 0 || panels.length === 0) return;
+
+		root.dataset.catalogReady = "true";
+
+		const selectTab = (id: string, updateHash = true) => {
+			for (const tab of tabs) {
+				const selected = tab.dataset.catalogTab === id;
+				tab.setAttribute("aria-selected", String(selected));
+				tab.tabIndex = selected ? 0 : -1;
+			}
+			for (const panel of panels) {
+				panel.hidden = panel.dataset.catalogPanel !== id;
+			}
+			if (updateHash) {
+				window.history.replaceState(window.history.state, "", `#${id}`);
+			}
+		};
+
+		tabs.forEach((tab, index) => {
+			tab.addEventListener("click", () => {
+				selectTab(tab.dataset.catalogTab ?? "");
+			});
+			tab.addEventListener("keydown", (event) => {
+				let nextIndex = -1;
+				if (event.key === "ArrowDown") {
+					nextIndex = (index + 1) % tabs.length;
+				} else if (event.key === "ArrowUp") {
+					nextIndex = (index - 1 + tabs.length) % tabs.length;
+				} else if (event.key === "Home") {
+					nextIndex = 0;
+				} else if (event.key === "End") {
+					nextIndex = tabs.length - 1;
+				}
+				if (nextIndex < 0) return;
+				event.preventDefault();
+				const nextTab = tabs[nextIndex];
+				selectTab(nextTab.dataset.catalogTab ?? "");
+				nextTab.focus();
+			});
+		});
+
+		window.addEventListener("hashchange", () => {
+			const id = window.location.hash.slice(1);
+			if (tabs.some((tab) => tab.dataset.catalogTab === id)) {
+				selectTab(id, false);
+			}
+		});
+
+		const requestedId = window.location.hash.slice(1);
+		const hasRequested = tabs.some((tab) => tab.dataset.catalogTab === requestedId);
+		const initialTab =
+			tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? tabs[0];
+		selectTab(hasRequested ? requestedId : (initialTab.dataset.catalogTab ?? ""), false);
+	}
+
+	setupCatalog();
+	document.addEventListener("swup:page:view", setupCatalog);
+</script>
+</MainGridLayout>
