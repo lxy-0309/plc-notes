@@ -30,12 +30,13 @@
 
 ## 当前状态
 
-- 本地开发、中文界面、示例文章替换、分类文章骨架、品牌图标和横幅、响应式布局均已完成。
-- 已实测：`pnpm check` 无错误；`pnpm build` 成功；手机宽度没有整页横向滚动；Pagefind 能搜索到构建后的文章；文章目录可滚动定位并点击跳转；RSS 正常生成。
+- 站点框架、中文界面、品牌图标和横幅、响应式布局、Pagefind 搜索和 Giscus 评论区均已完成。
+- 当前处于内容框架调整阶段：`src/content/posts/` 暂时为空，原有文章已全部下线，等“先选目录、再找文章和资源”的内容体系确定后再发布。
+- 空文章状态下，首页和归档页会显示整理提示，分页按钮与空的分类/标签小组件不会显示；没有文章页时评论区不会出现，但配置仍保留，发布文章后自动生效。
 - 源码已推送到公开仓库 <https://github.com/lxy-0309/plc-notes>，默认分支 `main`；Git 作者邮箱使用 GitHub 的 noreply 邮箱，不公开私人 QQ 邮箱。
 - Netlify 已连接仓库并完成首次部署：<https://plc-notes.netlify.app/>。Production 与 Deploy Preview 的访问权限都是 Public；以后向 `main` 推送新提交，Netlify 会自动构建发布。
+- 本地已实测空站：`pnpm check` 无错误；`pnpm build` 成功，只生成首页、归档和关于页；`/rss.xml` 可访问但暂时没有条目，sitemap 只列这 3 个页面，访问已删除的旧文章地址返回 404。
 - Giscus 已启用：仓库已开启 Discussions，并只对 `plc-notes` 安装了 giscus GitHub App；评论分类为 `Announcements`。访客发表评论需要登录 GitHub 并且网络能访问 GitHub，读取评论还取决于其网络环境。
-- 已实测公网首页、文章页、归档、关于、RSS、sitemap 和 Pagefind 资源返回 HTTP 200；访问评论或登录 GitHub 仍可能需要可用的网络环境。
 
 ## 目录速查
 
@@ -43,7 +44,7 @@
 | --- | --- |
 | `src/config.ts` | 站名、头像、导航、主题色、横幅、favicon、Giscus 等站点设置 |
 | `astro.config.mjs` | 构建规则、公开网址、Astro 插件、Markdown 处理 |
-| `src/content/posts/` | 所有文章。当前 8 篇入门骨架文章是平铺的 `.md` 文件；新文章推荐用“一文一文件夹” |
+| `src/content/posts/` | 所有文章。当前为空，仅用 `.gitkeep` 占位；重新开始发布时推荐用“一文一文件夹” |
 | `src/content/spec/about.md` | “关于”页面正文 |
 | `src/assets/images/` | 通过配置引用的站点素材（横幅、头像） |
 | `public/favicon/` | 浏览器标签页小图标 |
@@ -123,7 +124,7 @@ pnpm preview
 ```
 
 - `pnpm check`：检查 TypeScript 类型和 Astro 文件。最后应看到 0 errors；模板自带一个未使用变量提示，不影响运行。若出现错误，不要直接推送，先根据文件名和行号修正。
-- `pnpm build`：检查文章格式并生成 `dist/`。结尾应由 Pagefind 打印“Indexed 9 pages”（当前是 8 篇文章加 1 个关于页），以后会随你的公开文章数增加。草稿不计入正式文章数。
+- `pnpm build`：检查文章格式并生成 `dist/`。当前没有公开文章，构建时 Astro 会提示 posts 集合为空，Pagefind 会打印“Indexed 1 page”（只索引关于页），这些提示不影响成功退出；以后 Pagefind 的收录页数会随公开文章数增加，草稿不计入正式文章数。
 - `pnpm preview`：在本地预览制作好的成品，通常是 <http://localhost:4321>。这里测试全站搜索、目录和文章。按 `Ctrl + C` 停止。
 - 如果新文章没有出现在首页，检查：`draft` 是否已经由 `true` 改为 `false`；`published` 是否是有效日期；文件是否真的保存在 `src/content/posts/` 下；`category` 拼写是否正确。
 
@@ -370,9 +371,9 @@ pnpm preview
 
 在预览窗口里：
 
-- **搜索**：点顶部搜索框，输入 `梯形图` 或 `PROFINET`。应出现标题、摘要片段和可点击结果。搜索框平时是灰的，因为输入框本身是控件，结果面板点开后才明显。回到顶部或按 Esc 可关闭。
-- **RSS**：打开 <http://localhost:4321/rss.xml>。应看到 `<rss>` 和若干 `<item>`，链接以当前 `site` 为准，而不是模板默认域名。
-- **目录**：在宽屏或放大窗口打开任意文章，右侧目录可见；点击“梯形图怎么看”等条目应滚动到对应小标题且地址栏增加 `#...`。屏幕较窄时模板会隐藏固定目录或改成适配布局，这不是故障。
+- **搜索**：当前没有公开文章，输入任何关键词都没有结果是正常的；以后发布文章并重新构建后，再搜索文章标题或正文里的关键词，应出现标题、摘要片段和可点击结果。搜索框平时是灰的，因为输入框本身是控件，结果面板点开后才明显。回到顶部或按 Esc 可关闭。
+- **RSS**：打开 <http://localhost:4321/rss.xml>。当前空站只有 `<rss>` 和 `<channel>` 基本信息，没有 `<item>`；发布文章后才会出现条目，链接以当前 `site` 为准，而不是模板默认域名。
+- **目录**：当前没有文章页，所以没有文章目录可看；以后在宽屏或放大窗口打开文章，右侧目录可见，点击小标题条目应滚动到对应位置且地址栏增加 `#...`。屏幕较窄时模板会隐藏固定目录或改成适配布局，这不是故障。
 - **sitemap**：`/sitemap-index.xml` 和 `/sitemap-0.xml` 是给搜索引擎的地图，也会跟随 `site`。
 
 截图验收产物 `preview-home.png`、`preview-search.png`、`preview-article.png` 等是临时检查图，不属于网站内容；如果不需要可以删。不要放进 `public/`，否则会被发布成公开文件。

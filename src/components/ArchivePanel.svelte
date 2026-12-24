@@ -86,6 +86,19 @@ onMount(async () => {
 </script>
 
 <div class="card-base px-8 py-6">
+    {#if sortedPosts.length === 0}
+        <div class="flex flex-col items-center justify-center py-12 text-center">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+            </div>
+            <h2 class="mt-6 text-2xl font-bold text-90">暂时还没有文章</h2>
+            <p class="mt-3 max-w-md leading-7 text-50">现有文章已下线，资料正在重新整理。等新的学习目录上线后，文章会按目录陆续发布在这里。</p>
+            <a href="/" class="btn-regular mt-6 inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-bold">返回首页</a>
+        </div>
+    {:else}
     {#each groups as group}
         <div>
             <div class="flex flex-row w-full items-center h-[3.75rem]">
@@ -148,4 +161,5 @@ onMount(async () => {
             {/each}
         </div>
     {/each}
+    {/if}
 </div>
