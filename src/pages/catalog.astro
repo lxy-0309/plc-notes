@@ -17,10 +17,12 @@ const sections = entries.map((entry, index) => ({
 	chapter: chapterNumbers[index] ?? String(index + 1),
 	number: String(index + 1).padStart(2, "0"),
 	total: String(entries.length).padStart(2, "0"),
+	childCount: entry.data.items.reduce((sum, item) => sum + item.children.length, 0),
 	...entry.data,
 }));
 
 const totalItems = sections.reduce((sum, section) => sum + section.items.length, 0);
+const totalChildren = sections.reduce((sum, section) => sum + section.childCount, 0);
 ---
 
 <MainGridLayout
@@ -41,7 +43,7 @@ const totalItems = sections.reduce((sum, section) => sum + section.items.length,
 				</div>
 				<h1 class="mt-3 text-2xl font-bold text-90">课程目录</h1>
 				<p class="mt-2 text-sm leading-6 text-50">
-					选择一个章节，在右侧查看本章的学习小节。
+					选择一个章节，在右侧查看本章的小节。点击标题即可打开文章。
 				</p>
 			</div>
 
@@ -83,7 +85,7 @@ const totalItems = sections.reduce((sum, section) => sum + section.items.length,
 			</nav>
 
 			<div class="border-t border-black/5 px-5 py-4 text-xs leading-5 text-50 dark:border-white/10">
-				共 {sections.length} 章 · {totalItems} 个小节。后续会按目录逐步补充学习资料。
+				共 {sections.length} 章 · {totalItems} 个小节 · {totalChildren} 个子项。正文将陆续补充。
 			</div>
 		</aside>
 
@@ -118,23 +120,61 @@ const totalItems = sections.reduce((sum, section) => sum + section.items.length,
 						<div class="mt-6">
 							<div class="flex items-center justify-between gap-3">
 								<h3 class="text-sm font-bold tracking-[0.12em] text-[var(--primary)]">本章目录</h3>
-								<span class="text-xs text-50">{section.items.length} 个小节</span>
+								<span class="text-xs text-50">
+									{section.items.length} 个小节{section.childCount > 0 ? ` · ${section.childCount} 个子项` : ""}
+								</span>
 							</div>
 
 							<ol class="mt-3 space-y-2">
 								{section.items.map((item, itemIndex) => (
-									<li class="catalog-item flex items-center gap-4 rounded-xl border border-black/5 px-4 py-3 transition-colors hover:bg-[var(--btn-plain-bg-hover)] dark:border-white/10">
-										<span class="w-7 shrink-0 text-right text-sm font-bold tabular-nums text-[var(--primary)]">
-											{itemIndex + 1}.
-										</span>
-										<span class="min-w-0 leading-7 text-75">{item}</span>
+									<li class="catalog-item overflow-hidden rounded-xl border border-black/5 dark:border-white/10">
+										<a
+											href={`/posts/${item.slug}/`}
+											class="catalog-link flex items-center gap-4 px-4 py-3 text-75"
+										>
+											<span class="w-7 shrink-0 text-right text-sm font-bold tabular-nums text-[var(--primary)]">
+												{itemIndex + 1}.
+											</span>
+											<span class="min-w-0 flex-1 font-medium leading-7">{item.title}</span>
+											<span
+												class="catalog-link-arrow shrink-0 text-sm font-bold text-[var(--primary)]"
+												aria-hidden="true"
+											>
+												→
+											</span>
+										</a>
+										{
+											item.children.length > 0 && (
+												<ul class="border-t border-black/5 px-2 py-2 dark:border-white/10 sm:px-3">
+													{item.children.map((child, childIndex) => (
+														<li>
+															<a
+																href={`/posts/${child.slug}/`}
+																class="catalog-sublink flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-75"
+															>
+																<span class="w-10 shrink-0 text-right text-xs font-bold tabular-nums text-[var(--primary)]">
+																	{itemIndex + 1}.{childIndex + 1}
+																</span>
+																<span class="min-w-0 flex-1 leading-6">{child.title}</span>
+																<span
+																	class="catalog-sublink-arrow shrink-0 text-xs font-bold text-[var(--primary)]"
+																	aria-hidden="true"
+																>
+																	→
+																</span>
+															</a>
+														</li>
+													))}
+												</ul>
+											)
+										}
 									</li>
 								))}
 							</ol>
 						</div>
 
 						<div class="mt-8 rounded-xl border border-dashed border-black/10 px-4 py-3 text-sm leading-6 text-50 dark:border-white/15">
-							本页是课程目录。学习文章与配套资源会按章节陆续整理发布。
+							本页是课程目录。每个小节和子项都有独立文章页，正文与配套资源会陆续补充。
 						</div>
 					</div>
 				))
@@ -179,6 +219,33 @@ const totalItems = sections.reduce((sum, section) => sum + section.items.length,
 	}
 	.catalog-panel[hidden] {
 		display: none;
+	}
+	.catalog-link,
+	.catalog-sublink {
+		transition:
+			color 160ms ease,
+			background-color 160ms ease;
+	}
+	.catalog-link:hover,
+	.catalog-sublink:hover {
+		background: var(--btn-plain-bg-hover);
+		color: var(--primary);
+	}
+	.catalog-link-arrow,
+	.catalog-sublink-arrow {
+		display: inline-block;
+		transition: transform 160ms ease;
+	}
+	.catalog-link:hover .catalog-link-arrow,
+	.catalog-link:focus-visible .catalog-link-arrow,
+	.catalog-sublink:hover .catalog-sublink-arrow,
+	.catalog-sublink:focus-visible .catalog-sublink-arrow {
+		transform: translateX(0.2rem);
+	}
+	.catalog-link:focus-visible,
+	.catalog-sublink:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: -2px;
 	}
 </style>
 

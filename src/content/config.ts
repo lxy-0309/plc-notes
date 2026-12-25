@@ -22,11 +22,20 @@ const postsCollection = defineCollection({
 const specCollection = defineCollection({
 	schema: z.object({}),
 });
+const catalogChildSchema = z.object({
+	title: z.string(),
+	slug: z.string(),
+});
+const catalogItemSchema = z.object({
+	title: z.string(),
+	slug: z.string(),
+	children: z.array(catalogChildSchema).optional().default([]),
+});
 const catalogCollection = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		order: z.number(),
-		items: z.array(z.string()).min(1),
+		items: z.array(catalogItemSchema).min(1),
 	}),
 });
 export const collections = {
