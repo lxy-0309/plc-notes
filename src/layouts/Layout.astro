@@ -35,6 +35,8 @@ let { title, banner, description, lang, setOGTypeArticle } = Astro.props;
 // so use Swup hooks instead to change the height immediately when a link is clicked
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 const isCatalogPage = pathsEqual(Astro.url.pathname, url("/catalog/"));
+const isResourcesPage = pathsEqual(Astro.url.pathname, url("/resources/"));
+const isWidePage = isHomePage || isCatalogPage || isResourcesPage;
 
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
@@ -149,7 +151,7 @@ const bannerOffset =
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
 	</head>
-	<body class=" min-h-screen transition " class:list={[{"is-home": isHomePage, "lg:is-home": isHomePage, "is-catalog": isCatalogPage, "enable-banner": enableBanner}]}
+	<body class=" min-h-screen transition " class:list={[{"is-home": isHomePage, "lg:is-home": isHomePage, "is-catalog": isCatalogPage, "is-resources": isResourcesPage, "is-wide-page": isWidePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
@@ -189,9 +191,9 @@ const bannerOffset =
 	.enable-banner.is-home #sidebar-sticky {
 		@apply top-[calc(1rem_-_var(--banner-height-extend))]
 	}
-	/* The catalog brings its own left navigation column. Its directory takes
-	   the place of the regular sidebar while preserving the same DOM for Swup. */
-	.is-catalog #sidebar {
+	/* The home, learning route and resources pages use the full content width.
+	   Keep the sidebar in the DOM on every page so Swup can still swap layouts. */
+	.is-wide-page #sidebar {
 		display: none;
 	}
 	.navbar-hidden {
@@ -414,14 +416,22 @@ const setup = () => {
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')
-		const isGoingHome = pathsEqual(visit.to.url, url('/'));
-		const isGoingToCatalog = pathsEqual(visit.to.url, url('/catalog/'));
+		const rawTarget = visit.to.url;
+		const targetPath = rawTarget.startsWith('http')
+			? new URL(rawTarget).pathname
+			: rawTarget.split(/[?#]/)[0] || '/';
+		const isGoingHome = pathsEqual(targetPath, url('/'));
+		const isGoingToCatalog = pathsEqual(targetPath, url('/catalog/'));
+		const isGoingToResources = pathsEqual(targetPath, url('/resources/'));
+		const isGoingToWidePage = isGoingHome || isGoingToCatalog || isGoingToResources;
 		// 手机端也要保留完整横幅高度；页面切换时让普通 is-home 与桌面端 lg:is-home 同步。
 		bodyElement!.classList.toggle('is-home', isGoingHome);
 		bodyElement!.classList.toggle('lg:is-home', isGoingHome);
-		// The catalog replaces the regular sidebar with its own course directory.
+		// These pages replace the regular sidebar with their own full-width layout.
 		// Swup keeps elements outside its <main> container, so toggle our own body class.
 		bodyElement!.classList.toggle('is-catalog', isGoingToCatalog);
+		bodyElement!.classList.toggle('is-resources', isGoingToResources);
+		bodyElement!.classList.toggle('is-wide-page', isGoingToWidePage);
 
 		// increase the page height during page transition to prevent the scrolling animation from jumping
 		const heightExtend = document.getElementById('page-height-extend')
