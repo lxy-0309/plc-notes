@@ -129,7 +129,7 @@ const bannerSvg = `
   </g>
 
   <!-- 核心文字全部位于居中安全区 -->
-  <text x="600" y="641" text-anchor="middle" font-family="${font}" font-size="64" font-weight="700" fill="#ffffff">PLC 学习资料汇总</text>
+  <text x="600" y="641" text-anchor="middle" font-family="${font}" font-size="60" font-weight="700" fill="#ffffff">StarFish-PLC实验室</text>
   <text x="600" y="693" text-anchor="middle" font-family="${font}" font-size="29" font-weight="400" fill="#c1e3ee">从一条梯形图，到一次完整的工程实践</text>
   <line x1="405" y1="721" x2="795" y2="721" stroke="#6ed2e8" stroke-opacity="0.34"/>
   <circle cx="405" cy="721" r="4" fill="#ff9f43"/>

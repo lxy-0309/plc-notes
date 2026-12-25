@@ -26,7 +26,7 @@ const catalogCollection = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		order: z.number(),
-		summary: z.string(),
+		items: z.array(z.string()).min(1),
 	}),
 });
 export const collections = {

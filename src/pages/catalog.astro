@@ -1,6 +1,5 @@
 ---
-import { getCollection, render } from "astro:content";
-import Markdown from "@components/misc/Markdown.astro";
+import { getCollection } from "astro:content";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const entries = (await getCollection("catalog")).sort(
@@ -11,46 +10,46 @@ if (entries.length === 0) {
 	throw new Error("Catalog content not found");
 }
 
-const sections = await Promise.all(
-	entries.map(async (entry, index) => {
-		const { Content } = await render(entry);
-		return {
-			id: entry.slug,
-			number: String(index + 1).padStart(2, "0"),
-			total: String(entries.length).padStart(2, "0"),
-			...entry.data,
-			Content,
-		};
-	}),
-);
+const chapterNumbers = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+const sections = entries.map((entry, index) => ({
+	id: entry.slug,
+	chapter: chapterNumbers[index] ?? String(index + 1),
+	number: String(index + 1).padStart(2, "0"),
+	total: String(entries.length).padStart(2, "0"),
+	...entry.data,
+}));
+
+const totalItems = sections.reduce((sum, section) => sum + section.items.length, 0);
 ---
 
 <MainGridLayout
 	title="目录"
-	description="PLC 学习目录：按入门基础、西门子、三菱、模拟量与 PID、通信与上云、HMI、实战项目和资源路线查看内容规划。"
+	description="StarFish-PLC实验室课程目录：基础入门、软件与编程基础、进阶功能与拓展、程序结构、通信、人机交互界面（HMI）与综合实战。"
 	hideSidebar
 >
 	<div
 		class="grid w-full grid-cols-1 gap-4 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start"
 		data-catalog
+		data-pagefind-body
 	>
-		<aside class="card-base overflow-hidden" aria-label="PLC 学习目录">
+		<aside class="card-base overflow-hidden" aria-label="StarFish-PLC实验室课程目录">
 			<div class="border-b border-black/5 px-5 py-5 dark:border-white/10">
-				<div class="flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
+				<div class="flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--primary)]">
 					<span class="h-4 w-1 rounded-full bg-[var(--primary)]"></span>
-					学习导航
+					StarFish-PLC实验室
 				</div>
-				<h1 class="mt-3 text-2xl font-bold text-90">PLC 学习目录</h1>
+				<h1 class="mt-3 text-2xl font-bold text-90">课程目录</h1>
 				<p class="mt-2 text-sm leading-6 text-50">
-					先选一个方向，再查看中间的内容规划。
+					选择一个章节，在右侧查看本章的学习小节。
 				</p>
 			</div>
 
-			<nav class="p-3" aria-label="学习方向">
+			<nav class="p-3" aria-label="课程章节">
 				<div
 					class="space-y-1"
 					role="tablist"
-					aria-label="PLC 学习方向"
+					aria-label="课程章节"
 					aria-orientation="vertical"
 				>
 					{
@@ -65,11 +64,11 @@ const sections = await Promise.all(
 								data-catalog-tab={section.id}
 								class="catalog-tab flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-75"
 							>
-								<span class="catalog-index flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--btn-regular-bg)] text-xs font-bold text-[var(--btn-content)]">
-									{section.number}
+								<span class="catalog-index flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--btn-regular-bg)] text-sm font-bold text-[var(--btn-content)]">
+									{section.chapter}
 								</span>
 								<span class="min-w-0 flex-1">
-									<span class="block text-sm font-bold">{section.title}</span>
+									<span class="block text-sm font-bold leading-5">{section.title}</span>
 								</span>
 								<span
 									class="catalog-arrow text-sm text-[var(--primary)]"
@@ -84,7 +83,7 @@ const sections = await Promise.all(
 			</nav>
 
 			<div class="border-t border-black/5 px-5 py-4 text-xs leading-5 text-50 dark:border-white/10">
-				共 {sections.length} 个学习方向。后续发布文章与资源时，会分别归入对应目录。
+				共 {sections.length} 章 · {totalItems} 个小节。后续会按目录逐步补充学习资料。
 			</div>
 		</aside>
 
@@ -104,23 +103,38 @@ const sections = await Promise.all(
 							<div class="flex items-start justify-between gap-4">
 								<div>
 									<p class="text-xs font-bold tracking-[0.18em] text-[var(--primary)]">
-										学习方向 {section.number} / {section.total}
+										第 {section.chapter} 章 · {section.number} / {section.total}
 									</p>
 									<h2 class="mt-2 text-2xl font-bold text-90 md:text-3xl">
 										{section.title}
 									</h2>
 								</div>
-								<span class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--btn-regular-bg)] text-sm font-bold text-[var(--primary)] sm:flex">
-									{section.number}
+								<span class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--btn-regular-bg)] text-lg font-bold text-[var(--primary)] sm:flex">
+									{section.chapter}
 								</span>
 							</div>
-							<p class="mt-4 leading-7 text-75">{section.summary}</p>
 						</header>
 
 						<div class="mt-6">
-							<Markdown class="catalog-content">
-								<section.Content />
-							</Markdown>
+							<div class="flex items-center justify-between gap-3">
+								<h3 class="text-sm font-bold tracking-[0.12em] text-[var(--primary)]">本章目录</h3>
+								<span class="text-xs text-50">{section.items.length} 个小节</span>
+							</div>
+
+							<ol class="mt-3 space-y-2">
+								{section.items.map((item, itemIndex) => (
+									<li class="catalog-item flex items-center gap-4 rounded-xl border border-black/5 px-4 py-3 transition-colors hover:bg-[var(--btn-plain-bg-hover)] dark:border-white/10">
+										<span class="w-7 shrink-0 text-right text-sm font-bold tabular-nums text-[var(--primary)]">
+											{itemIndex + 1}.
+										</span>
+										<span class="min-w-0 leading-7 text-75">{item}</span>
+									</li>
+								))}
+							</ol>
+						</div>
+
+						<div class="mt-8 rounded-xl border border-dashed border-black/10 px-4 py-3 text-sm leading-6 text-50 dark:border-white/15">
+							本页是课程目录。学习文章与配套资源会按章节陆续整理发布。
 						</div>
 					</div>
 				))

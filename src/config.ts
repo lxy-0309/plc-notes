@@ -9,7 +9,7 @@ import type {
 import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
-	title: "PLC 学习资料汇总",
+	title: "StarFish-PLC实验室",
 	subtitle: "记录 PLC 学习与工程实践",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
@@ -50,7 +50,7 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/plc-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	name: "PLC 学习者",
+	name: "StarFish",
 	bio: "分享 PLC 编程、工业通信与自动化实战的学习笔记。",
 	links: [
 		{ name: "GitHub", url: "https://github.com/lxy-0309", icon: "fa6-brands:github" },
