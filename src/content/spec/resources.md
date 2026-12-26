@@ -10,17 +10,17 @@ _资料正在整理，欢迎常来看看。_
 
 ## 西门子 Smart200/S7-1200/1500 与 TIA Portal
 
-[S7-1200 系统手册](/resources/S7-1200系统手册.pdf) —— S7-1200西门子官方系统手册
+[S7-1200 系统手册](https://pan.baidu.com/s/10pseXMsRwi3Mc89QVFovGw?pwd=9sag) —— S7-1200西门子官方系统手册
 
 [TIA V21安装包](https://pan.baidu.com/s/1pvGRm2LNCRSAZqyyaKCwDA?pwd=5a37) —— S7-1200/S7-1500软件安装，后期我会出一期视频方便大家安装
 
-[Smart200 系统手册](/resources/S7-200_SMART_V3.0_系统手册.pdf) —— SMART200西门子官方系统手册
+[Smart200 系统手册](https://pan.baidu.com/s/1OS1pnU01JGNtRreqKUlkhw?pwd=r5nb) —— SMART200西门子官方系统手册
 
 [STEP7 安装包](https://pan.baidu.com/s/1uq6wrCabtNu1SHwDcF6M3w?pwd=bn6u) —— Smart200软件安装
 
 ## 三菱 FX3U 与 GX Works
 
-[FX3U 系统手册](/resources/FX3U系统手册.pdf) —— FX3U三菱官方系统手册
+[FX3U 系统手册](https://pan.baidu.com/s/1G2WFXVlXIlDY_-clyX7h_g?pwd=w5hu) —— FX3U三菱官方系统手册
 
 [GX Works2安装包](https://pan.baidu.com/s/1HLTmEcMr8RnkQtJh1Vxyhg?pwd=53bu) —— 三菱PLC软件安装
 
@@ -30,7 +30,7 @@ _资料正在整理，欢迎常来看看。_
 
 [面板映像V21](https://pan.baidu.com/s/1OXf5aZCS4modpetOvBBwEA?pwd=k4h8) —— 软件为博图V21时，HMI下载时显示报错（如缺乏面板映像），请下载对应版本的面板映像。
 
-[HMI 系统手册](/resources/HMI手册.pdf) —— 可查询HMI基础功能以及配置情况
+[HMI 系统手册](https://pan.baidu.com/s/1g4g7gvmZnsNNRZMaSkTPYg?pwd=jdu5) —— 可查询HMI基础功能以及配置情况
 
 ## 仿真、工具与扩展阅读
 
