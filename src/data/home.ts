@@ -4,14 +4,14 @@
 
 export const homePage = {
 	eyebrow: "StarFish-PLC实验室 · 学习导览",
-	title: "从一条梯形图，到一次完整的工程实践",
+	title: "欢迎来到StarFish-PLC实验室！",// 用英文
 	description:
-		"这里记录 PLC 基础、编程、通信和工程实战的学习过程。先选一个方向，再沿着学习路线逐步深入。",
+		"本站点内容覆盖 PLC 基础、编程、通信、工程实战以及学习资料，小海星会持续更新哦！",
 	primaryAction: { label: "从零开始学习", href: "/catalog/#basics" },
-	secondaryAction: { label: "先看看资源", href: "/resources/" },
+	secondaryAction: { label: "资源入口", href: "/resources/" },
 
 	pathsTitle: "我从哪里开始？",
-	pathsDescription: "按你现在的目标选一个入口。三条路最终会汇合到同一套学习路线。",
+	pathsDescription: "可以按你现在的需求选一个方向。",
 	paths: [
 		{
 			number: "01",
@@ -24,10 +24,10 @@ export const homePage = {
 		},
 		{
 			number: "02",
-			kicker: "想补编程与软件",
+			kicker: "学编程与软件",
 			title: "软件与编程基础",
 			description:
-				"从 TIA Portal 工程创建、硬件组态到指令练习，把软件操作变成手感。",
+				"从 TIA Portal 工程创建、硬件组态到指令练习，逻辑控制易如反掌。",
 			href: "/catalog/#software-programming",
 			action: "查看编程基础",
 		},
@@ -43,7 +43,7 @@ export const homePage = {
 	],
 
 	stepsTitle: "这个网站怎么用？",
-	stepsDescription: "不用一次学完。每次只往前走一小步，遇到问题再回来查。",
+	stepsDescription: "希望大家按照自己的需求利用资源。",
 	steps: [
 		{
 			title: "选方向",
@@ -62,6 +62,6 @@ export const homePage = {
 	statusKicker: "当前进度",
 	statusTitle: "课程框架已就绪，第一篇笔记正在整理",
 	statusDescription:
-		"学习路线目前包含 7 章、30 个小节和 45 个子项。文章会按目录逐步补充；暂时只有标题的页面是内容占位，还不算已完成的学习资料。",
+		"学习路线目前包含 7 章内容，文章会按目录逐步补充；暂时只有标题的页面是内容占位，还不算已完成的学习资料，请耐心等待。",
 	statusAction: { label: "打开学习路线", href: "/catalog/" },
 } as const;
