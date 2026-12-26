@@ -51,7 +51,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/plc-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 	name: "StarFish",
-	bio: "分享 PLC 编程、工业通信与自动化实战的学习笔记。",
+	bio: "分享 PLC 编程、工业通信与自动化实战的学习经验。",
 	links: [
 		{ name: "GitHub", url: "https://github.com/lxy-0309", icon: "fa6-brands:github" },
 	],
